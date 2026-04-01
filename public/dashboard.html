@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — HubSpot Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #17171f;
+      --border: #1e1e2e;
+      --hs-orange: #ff5c35;
+      --hs-orange-glow: rgba(255, 92, 53, 0.15);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --success: #22c55e;
+      --error-color: #ff5555;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--hs-orange);
+      border-radius: 50%;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-email {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-logout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--error-color);
+      color: var(--error-color);
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ── Sección títulos ── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    /* ── Formulario ── */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    label span {
+      color: var(--hs-orange);
+      margin-left: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--hs-orange);
+      box-shadow: 0 0 0 3px var(--hs-orange-glow);
+    }
+
+    select option { background: #1a1a24; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--hs-orange);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ff3d18;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 92, 53, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Alertas ── */
+    .alert {
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert.visible { display: block; }
+    .alert.success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; }
+    .alert.error { background: rgba(255,85,85,0.1); border: 1px solid rgba(255,85,85,0.3); color: #ff8080; }
+
+    /* ── Lista de deals ── */
+    .deals-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .refresh-btn:hover { border-color: var(--hs-orange); color: var(--hs-orange); }
+
+    .deals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .deals-list::-webkit-scrollbar { width: 4px; }
+    .deals-list::-webkit-scrollbar-track { background: transparent; }
+    .deals-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .deal-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      transition: border-color 0.2s;
+      animation: slideIn 0.3s ease both;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .deal-item:hover { border-color: rgba(255, 92, 53, 0.3); }
+
+    .deal-name {
+      font-weight: 500;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .deal-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .deal-tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+
+    .deal-tag.amount { color: var(--success); background: rgba(34,197,94,0.1); }
+    .deal-tag.stage  { color: var(--hs-orange); background: var(--hs-orange-glow); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--hs-orange);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    HubSpot Demo
+  </div>
+  <div class="user-info">
+    <span class="user-email" id="userEmail">Cargando...</span>
+    <a href="/auth/logout" class="btn-logout">Cerrar sesión</a>
+  </div>
+</header>
+
+<!-- Main content -->
+<main>
+
+  <!-- Columna izquierda: Formulario -->
+  <div>
+    <div class="section-title">Nuevo negocio</div>
+    <div class="section-sub">Crea un deal directamente en tu CRM</div>
+
+    <div class="card">
+      <div id="formSuccess" class="alert success">Negocio creado correctamente</div>
+      <div id="formError" class="alert error"></div>
+
+      <div class="form-group">
+        <label>Nombre del negocio <span>*</span></label>
+        <input type="text" id="dealname" placeholder="Ej: Proyecto E-commerce Q2" />
+      </div>
+
+      <div class="form-group">
+        <label>Monto estimado (USD)</label>
+        <input type="number" id="amount" placeholder="5000" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label>Etapa del negocio</label>
+        <select id="dealstage">
+          <option value="appointmentscheduled">Cita programada</option>
+          <option value="qualifiedtobuy">Calificado para comprar</option>
+          <option value="presentationscheduled">Presentación programada</option>
+          <option value="decisionmakerboughtin">Decisor involucrado</option>
+          <option value="contractsent">Contrato enviado</option>
+          <option value="closedwon">Cerrado ganado</option>
+          <option value="closedlost">Cerrado perdido</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de cierre estimada</label>
+        <input type="date" id="closedate" />
+      </div>
+
+      <button class="btn-primary" id="submitBtn" onclick="createDeal()">
+        <span id="btnText">Crear negocio</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Columna derecha: Lista de deals -->
+  <div>
+    <div class="deals-header">
+      <div>
+        <div class="section-title">Negocios recientes</div>
+        <div class="section-sub">Últimos 10 deals de tu CRM</div>
+      </div>
+      <button class="refresh-btn" onclick="loadDeals()">↻ Actualizar</button>
+    </div>
+
+    <div class="card">
+      <div id="dealsList">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Cargando negocios...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  async function loadUser() {
+    try {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      document.getElementById('userEmail').textContent = data.user?.email || 'Usuario';
+    } catch (e) {
+      document.getElementById('userEmail').textContent = 'Error';
+    }
+  }
+
+  async function loadDeals() {
+    const container = document.getElementById('dealsList');
+    container.innerHTML = `<div class="loading"><div class="spinner"></div><p>Cargando...</p></div>`;
+
+    try {
+      const res = await fetch('/api/deals');
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error);
+
+      const deals = data.results || [];
+
+      if (deals.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>No hay negocios todavía.<br>Crea uno con el formulario.</p>
+          </div>`;
+        return;
+      }
+
+      const stageLabels = {
+        appointmentscheduled: 'Cita programada',
+        qualifiedtobuy: 'Calificado',
+        presentationscheduled: 'Presentación',
+        decisionmakerboughtin: 'Decisor involucrado',
+        contractsent: 'Contrato enviado',
+        closedwon: 'Cerrado ganado',
+        closedlost: 'Cerrado perdido',
+      };
+
+      container.innerHTML = `<div class="deals-list">
+        ${deals.map((deal, i) => {
+          const p = deal.properties;
+          const amount = p.amount ? `$${Number(p.amount).toLocaleString()}` : null;
+          const stage = stageLabels[p.dealstage] || p.dealstage || 'Sin etapa';
+          return `
+            <div class="deal-item" style="animation-delay: ${i * 0.05}s">
+              <div class="deal-name">${p.dealname || 'Sin nombre'}</div>
+              <div class="deal-meta">
+                <span class="deal-tag stage">${stage}</span>
+                ${amount ? `<span class="deal-tag amount">${amount}</span>` : ''}
+                ${p.closedate ? `<span class="deal-tag"> ${p.closedate.split('T')[0]}</span>` : ''}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+    } catch (e) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>Error al cargar negocios.<br>${e.message}</p>
+        </div>`;
+    }
+  }
+
+  async function createDeal() {
+    const dealname = document.getElementById('dealname').value.trim();
+    const amount   = document.getElementById('amount').value;
+    const dealstage = document.getElementById('dealstage').value;
+    const closedate = document.getElementById('closedate').value;
+
+    const successAlert = document.getElementById('formSuccess');
+    const errorAlert   = document.getElementById('formError');
+    const btn          = document.getElementById('submitBtn');
+    const btnText      = document.getElementById('btnText');
+
+    successAlert.classList.remove('visible');
+    errorAlert.classList.remove('visible');
+
+    if (!dealname) {
+      errorAlert.textContent = 'El nombre del negocio es obligatorio.';
+      errorAlert.classList.add('visible');
+      return;
+    }
+
+    btn.disabled = true;
+    btnText.textContent = 'Creando...';
+
+    try {
+      const res = await fetch('/api/deals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dealname, amount, dealstage, closedate }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.detail || data.error || 'Error desconocido');
+
+      successAlert.classList.add('visible');
+
+      document.getElementById('dealname').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('closedate').value = '';
+
+      setTimeout(loadDeals, 500);
+
+    } catch (e) {
+      errorAlert.textContent = `Error: ${e.message}`;
+      errorAlert.classList.add('visible');
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = 'Crear negocio';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('dealname').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') createDeal();
+    });
+  });
+
+  loadUser();
+  loadDeals();
+</script>
+
+</body>
+</html>
